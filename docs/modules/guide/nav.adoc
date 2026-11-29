@@ -13,3 +13,4 @@
 * xref:ui-modules.adoc[UI Modules]
 * xref:version-control-and-fossil.adoc[Version Control & Fossil]
 * xref:troubleshooting.adoc[Troubleshooting]
+* xref:screenshots.adoc[Screenshots]

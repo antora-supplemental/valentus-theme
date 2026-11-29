@@ -69,6 +69,8 @@ link:https://antora-supplemental.github.io/docs/docs/theme-products.html[Theme p
 link:https://github.com/antora-supplemental/valentus-theme/issues[Report Bug]
 endif::[]
 
+image::docs/modules/guide/images/valentus-guide-light.png[Valentus Theme documentation in light mode,width=800]
+
 == About The Project
 
 Composed Antora doc-site chrome: breadcrumb mast, header, layout, VCS icons, the placed theme toggle, and the light/dark paint.

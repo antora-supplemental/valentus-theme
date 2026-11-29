@@ -1,0 +1,12 @@
+= Screenshots
+:description: Real screenshots of the live Valentus Theme demo.
+
+Live demo: https://antora-supplemental.github.io/valentus-theme/[Valentus Theme demo].
+
+== Light mode
+
+image::valentus-guide-light.png[Getting Started page in light mode,width=800]
+
+== Dark mode
+
+image::valentus-guide-dark.png[Getting Started page in dark mode,width=800]
