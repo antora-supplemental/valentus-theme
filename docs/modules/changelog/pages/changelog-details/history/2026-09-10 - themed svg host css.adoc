@@ -17,5 +17,5 @@ manifests, and links it from `head-meta.hbs`.
 
 == Follow-up
 
-Regenerate Mermaid host SVGs with `@dev-centr/themed-svg@0.2.2` to clear residual
+Regenerate Mermaid host SVGs with `@devcentr/themed-svg@0.2.2` to clear residual
 inline `fill:…!important` styles that host CSS cannot override.

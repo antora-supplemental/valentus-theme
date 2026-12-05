@@ -48,7 +48,7 @@
     "@antora-supplemental/light-dark-mode": "github:antora-supplemental/antora-ui-chassis#light-dark-mode-v0.1.3&path:packages/light-dark-mode",
     "@antora/lunr-extension": "1.0.0-alpha.12",
     "@asciidoctor/tabs": "^1.0.0-beta.6",
-    "@dev-centr/themed-svg": "0.1.1",
+    "@devcentr/themed-svg": "0.1.1",
     "antora": "^3.1.14",
     "biome": "^0.3.3",
     "http-server": "^14.1.1",

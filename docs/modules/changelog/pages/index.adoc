@@ -353,7 +353,7 @@ Public label: *2.0.31+antora.3* (Antora 3).
 * *Docs / SEO:* Antora `site.robots` now emits `/robots.txt` with an absolute `Sitemap:` line for the production host.
 * *Fix:* Docs example Themed SVG host mode — ship `site-themed-svg.css` with light+dark `--themed-svg-valentus-example-*` host vars (match diagram manifests) so dark mode no longer falls back to light after runtime upgrade. See Detailed notes (`changelog-details/history/2026-09-10 - themed svg host css.adoc`).
 +
-Debt: Mermaid host SVGs still carry a few hard-coded `fill:#…!important` rules (arrow/root anchors); regenerate with `@dev-centr/themed-svg@0.2.2` when practical.
+Debt: Mermaid host SVGs still carry a few hard-coded `fill:#…!important` rules (arrow/root anchors); regenerate with `@devcentr/themed-svg@0.2.2` when practical.
 
 == 2026-09-10
 
