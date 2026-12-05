@@ -175,7 +175,8 @@ html.dark-theme .navbar .navbar-link {
   color: var(--vp-bar-ink);
 }
 
-html.dark-theme .navbar .navbar-item:hover,
+/* The brand logo and site title are plain links, not buttons: no hover fill. */
+html.dark-theme .navbar .navbar-item:not(.valentus-header-title):hover,
 html.dark-theme .navbar .navbar-link:hover {
   background-color: var(--vp-hover);
 }

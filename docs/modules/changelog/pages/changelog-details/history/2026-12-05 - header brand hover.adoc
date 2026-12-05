@@ -1,0 +1,18 @@
+= 2026-12-05
+:hide-page:
+:navtree-parent: index.adoc
+:page-audience: Theme maintainers
+:page-usage-context: Changelog detail
+:page-orig-author: Ryan Johnson
+:page-last-author: Cursor agent on behalf of Ryan Johnson
+:page-last-edited: 2026-12-05
+
+== Header brand hover
+
+Reported on the D Lang Supplemental docs site: the logo and the site name showed a background color on hover, as if they were buttons rather than links.
+
+* *Logo:* `.valentus-header-logo-item:hover` and `:focus` painted `--valentus-header-bar-hover` behind the mark (a teal tint in light mode). `:focus` also removed the outline, so the only keyboard indicator was that fill. The logo now only fades to 85% on hover; `:focus-visible` draws a 2px ring in the header ink.
+* *Title:* in dark mode Valentus Paint's `html.dark-theme .navbar .navbar-item:hover` rule matched the title (`a.navbar-item.valentus-header-title`) and filled it with `--vp-hover`. Paint now excludes `.valentus-header-title`, and the layout also pins `background: transparent` on the title's hover and focus states so another paint or the Default UI mobile menu rule cannot add one.
+* The theme toggle, GitHub link and other `.valentus-header-icon-btn` controls are real buttons and keep their hover fill.
+
+The layout edit is mirrored into `ui-modules/packages/doc-layout/ui/css/site-doc-layout.css`.

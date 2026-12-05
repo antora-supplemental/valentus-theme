@@ -272,10 +272,21 @@ html.valentus-chrome-scroll-away {
   box-sizing: border-box;
 }
 
-.valentus-header-logo-item:hover,
+/* The logo is a plain link, not a button: no hover fill (a fill reads as a clickable control).
+   It fades slightly like the site title next to it, and keyboard focus keeps a visible ring. */
+.valentus-header-logo-item:hover {
+  background: transparent;
+  opacity: 0.85;
+}
+
 .valentus-header-logo-item:focus {
-  background: var(--valentus-header-bar-hover);
   outline: none;
+}
+
+.valentus-header-logo-item:focus-visible {
+  background: transparent;
+  outline: 2px solid var(--valentus-header-bar-fg);
+  outline-offset: 2px;
 }
 
 .valentus-header-logo {
@@ -381,10 +392,17 @@ a.valentus-header-title,
   white-space: nowrap;
 }
 
+/* The site title is a plain link too: no fill from paint or the Default UI navbar-item hover rules. */
 a.valentus-header-title:hover,
 a.valentus-header-title:focus {
   text-decoration: none;
   opacity: 0.9;
+  background: transparent !important;
+}
+
+a.valentus-header-title:focus-visible {
+  outline: 2px solid var(--valentus-header-bar-fg);
+  outline-offset: 2px;
 }
 
 /* Header end controls (GitHub, theme) — one shape; beats paint .theme-toggle:hover colors. */

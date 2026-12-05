@@ -26,6 +26,12 @@ Public labels use **`VALENTUS_SEMVER+antora.N`** (example: `2.0.0+antora.3`).
 * Git tags stay pure semver (`v2.0.0`). Release titles and this changelog use the full label.
 * Historical **1.x** releases were all Antora 3 → documented as `1.x.y+antora.3`. Existing tags (`v1.0.0`, …) were **not** renamed.
 
+== 2026-12-05
+
+=== Header logo and title are links, not buttons
+
+* The header logo no longer gets a tinted fill on hover, and in dark mode the site title no longer gets the Default UI `navbar-item` hover fill from Valentus Paint. Both fade slightly instead, like a link, and keep a 2px focus ring for the keyboard. The theme toggle and GitHub icon stay real icon buttons with a hover fill. Detail: xref:changelog-details/history/2026-12-05 - header brand hover.adoc[header brand hover].
+
 == 2026-11-13
 
 === Footer demo from metadata
