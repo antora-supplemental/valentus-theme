@@ -1,0 +1,18 @@
+= 2026-12-06
+:hide-page:
+:navtree-parent: index.adoc
+:page-audience: Theme maintainers
+:page-usage-context: Changelog detail
+:page-orig-author: Ryan Johnson
+:page-last-author: Cursor agent on behalf of Ryan Johnson
+:page-last-edited: 2026-12-06
+
+== Fragment jumps and themed SVG
+
+Reported on the D Lang Supplemental docs site: opening `/docs/home/news/#_latest` and clicking an in-article heading threw `TypeError: Cannot read properties of null (reading 'getBoundingClientRect')` from Default UI `site.js`.
+
+Default UI's fragment jumper subtracts `.toolbar.getBoundingClientRect().bottom` from the heading position. Valentus pages have no `.toolbar`. The sticky navbar and `.valentus-doc-mast` are the chrome above the article.
+
+`scripts/patch-default-site-js.mjs` rewrites that one lookup when `.github/workflows/release.yml` packs the UI bundle, after the Default UI unzip and the `supplemental-ui` copy. The patched lookup tries `.toolbar`, then `.valentus-doc-mast`, then `.header`, then a zero rectangle. The breadcrumb truncation lookup was already null-safe (`!(r=document.querySelector(".toolbar"))`) and stays as Default UI wrote it. If a later Default UI minify drops the fragment-jumper assignment, the script exits non-zero. `site.js` stays out of `supplemental-ui`; the patch script is the source of truth. Hubs receive the fix from the next published `ui-bundle.zip`.
+
+The footer module that upgrades themed SVG images runs again on `SoftNav.on('loaded')` (or `soft-nav:loaded`), so a soft navigation upgrades diagrams in the new article from the same bundled runtime.

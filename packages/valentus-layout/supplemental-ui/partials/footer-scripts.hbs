@@ -13,6 +13,11 @@
 <script src="{{{uiRootPath}}}/js/site-math.js" defer></script>
 <script type="module">
   import { upgradeThemedSvgImages } from '{{{uiRootPath}}}/js/themed-svg-element.js'
-  document.querySelectorAll('.imageblock.themed-svg img').forEach((image) => image.dataset.themedSvg = '')
-  upgradeThemedSvgImages()
+  function upgradeThemedSvgBlocks () {
+    document.querySelectorAll('.imageblock.themed-svg img').forEach((image) => { image.dataset.themedSvg = '' })
+    upgradeThemedSvgImages()
+  }
+  upgradeThemedSvgBlocks()
+  if (window.SoftNav && typeof window.SoftNav.on === 'function') window.SoftNav.on('loaded', upgradeThemedSvgBlocks)
+  else document.addEventListener('soft-nav:loaded', upgradeThemedSvgBlocks)
 </script>

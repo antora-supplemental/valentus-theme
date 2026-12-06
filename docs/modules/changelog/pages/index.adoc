@@ -26,6 +26,13 @@ Public labels use **`VALENTUS_SEMVER+antora.N`** (example: `2.0.0+antora.3`).
 * Git tags stay pure semver (`v2.0.0`). Release titles and this changelog use the full label.
 * Historical **1.x** releases were all Antora 3 → documented as `1.x.y+antora.3`. Existing tags (`v1.0.0`, …) were **not** renamed.
 
+== 2026-12-06
+
+=== v4.3.5 fragment jumps and themed SVG
+
+* **Fragment jumps.** Hash URLs and in-article heading links no longer throw `Cannot read properties of null (reading 'getBoundingClientRect')`. Default UI `site.js` read `.toolbar`, and Valentus pages have no toolbar. The release bundle patches that lookup to `.valentus-doc-mast`, then `.header`, then a zero offset. Detail: xref:changelog-details/history/2026-12-06 - fragment jumper toolbar.adoc[fragment jumps and themed SVG].
+* **Themed SVG.** The footer upgrades `.imageblock.themed-svg img` again after a soft navigation (`SoftNav.on('loaded')` or `soft-nav:loaded`), using the bundled runtime.
+
 == 2026-12-05
 
 === v4.3.4 header links, nav scroll and Schema.org

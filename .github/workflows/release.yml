@@ -104,6 +104,8 @@ jobs:
           set -e
           if [ "$unzip_status" -gt 1 ]; then exit "$unzip_status"; fi
           cp -r packages/valentus-layout/supplemental-ui/* build/ui-bundle/
+          # Default UI site.js assumes .toolbar. Valentus has none; patch the fragment jumper before either zip.
+          node scripts/patch-default-site-js.mjs build/ui-bundle
           # Shared placeholder logo + favicons from the chassis (themes ship no logo; sites override)
           node node_modules/@antora-supplemental/brand-placeholder/scripts/bake.mjs build/ui-bundle
           # Layout-only bundle (pair with any --cs-* paint, e.g. default-paint)
