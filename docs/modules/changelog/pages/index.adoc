@@ -28,6 +28,10 @@ Public labels use **`VALENTUS_SEMVER+antora.N`** (example: `2.0.0+antora.3`).
 
 == 2026-12-06
 
+=== v4.3.6 fragment clearance
+
+* **Fragment clearance.** Hash targets stay below the sticky header. The fragment jumper uses the header's layout height when scroll-away has translated the mast off-screen (`offsetHeight` wins over a transformed bottom of 0). Article headings with ids get a `scroll-margin-top` for native fragment scrolling. A footer script handles in-article and TOC hash clicks after a soft navigation, when Default UI `site.js` is still holding the old article, and scrolls to `location.hash` after `SoftNav.on('loaded')` or `soft-nav:loaded`. Detail: xref:changelog-details/history/2026-12-06 - fragment jump clearance.adoc[fragment clearance].
+
 === v4.3.5 fragment jumps and themed SVG
 
 * **Fragment jumps.** Hash URLs and in-article heading links no longer throw `Cannot read properties of null (reading 'getBoundingClientRect')`. Default UI `site.js` read `.toolbar`, and Valentus pages have no toolbar. The release bundle patches that lookup to `.valentus-doc-mast`, then `.header`, then a zero offset. Detail: xref:changelog-details/history/2026-12-06 - fragment jumper toolbar.adoc[fragment jumps and themed SVG].

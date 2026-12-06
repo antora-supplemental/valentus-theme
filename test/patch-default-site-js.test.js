@@ -11,8 +11,15 @@ const vm = require('node:vm')
 const script = path.join(__dirname, '../scripts/patch-default-site-js.mjs')
 const fixturePath = path.join(__dirname, 'fixtures/default-ui-fragment-jumper.snippet')
 const fixture = fs.readFileSync(fixturePath, 'utf8')
-const SAFE_TOOLBAR_LOOKUP =
-  'document.querySelector(".toolbar") || document.querySelector(".valentus-doc-mast") || document.querySelector(".header") || { getBoundingClientRect: function () { return { top: 0, bottom: 0, height: 0 } } }'
+
+function exportedLookup () {
+  const src = fs.readFileSync(script, 'utf8')
+  const m = src.match(/export const SAFE_TOOLBAR_LOOKUP =\n  '([^']*)'/)
+  if (!m) throw new Error('SAFE_TOOLBAR_LOOKUP export not found')
+  return m[1]
+}
+
+const SAFE_TOOLBAR_LOOKUP = exportedLookup()
 const BREADCRUMB = '!(r=document.querySelector(".toolbar"))'
 const HEADING_TOP = 500
 
@@ -34,24 +41,22 @@ function jumperSource (source) {
   return source.slice(0, end + 4)
 }
 
-function fakeDocument ({ mastBottom, headerBottom, headerThrows }) {
+function chromeBox (bottom, offset) {
+  if (bottom == null && offset == null) return null
+  const b = bottom == null ? 0 : bottom
+  return {
+    offsetHeight: offset == null ? b : offset,
+    getBoundingClientRect () { return { top: 0, bottom: b, height: b } },
+  }
+}
+
+function fakeDocument ({ mastBottom, mastOffset, headerBottom, headerOffset } = {}) {
   const heading = { id: '_latest', offsetTop: HEADING_TOP, offsetParent: null }
   const article = {
     contains (node) { return node === heading },
   }
-  const mast = mastBottom == null ? null : {
-    getBoundingClientRect () { return { top: 0, bottom: mastBottom, height: mastBottom } },
-  }
-  let header = null
-  if (headerThrows) {
-    header = {
-      getBoundingClientRect () { throw new Error('header offset used while the doc mast is present') },
-    }
-  } else if (headerBottom != null) {
-    header = {
-      getBoundingClientRect () { return { top: 0, bottom: headerBottom, height: headerBottom } },
-    }
-  }
+  const mast = chromeBox(mastBottom, mastOffset)
+  const header = chromeBox(headerBottom, headerOffset)
   const anchor = {
     hash: '#_latest',
     addEventListener (type, fn) {
@@ -66,7 +71,7 @@ function fakeDocument ({ mastBottom, headerBottom, headerThrows }) {
       if (sel === 'article.doc') return article
       if (sel === '.toolbar') return null
       if (sel === '.valentus-doc-mast') return mast
-      if (sel === '.header') return header
+      if (sel === '.header' || sel === '.valentus-header') return header
       return null
     },
     querySelectorAll (sel) {
@@ -117,23 +122,33 @@ describe('patch-default-site-js', () => {
     assert.equal((patched.match(/!\(r=document\.querySelector\("\.toolbar"\)\)/g) || []).length, 1)
   })
 
-  it('uses the doc mast bottom and ignores the header when the mast exists', (t) => {
+  it('uses the mast layout height when its transformed bottom is 0', (t) => {
     const { dir, siteJs } = writeBundle(fixture)
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
     assert.equal(runPatch(dir).status, 0)
     const patched = fs.readFileSync(siteJs, 'utf8')
-    const dom = fakeDocument({ mastBottom: 88, headerThrows: true })
+    const dom = fakeDocument({ mastBottom: 0, mastOffset: 113 })
     const timers = runJumper(patched, dom)
     dom.anchor.onclick({ altKey: false, ctrlKey: false, preventDefault () {} })
-    assert.deepEqual(dom.scrollCalls.at(-1), [0, HEADING_TOP - 88])
+    assert.deepEqual(dom.scrollCalls.at(-1), [0, HEADING_TOP - 113])
     dom.scrollCalls.length = 0
     dom.window.location.hash = '#_latest'
     assert.equal(typeof dom.windowListeners.load, 'function')
     dom.windowListeners.load()
-    assert.equal(dom.scrollCalls[0][0].top, HEADING_TOP - 88)
+    assert.equal(dom.scrollCalls[0][0].top, HEADING_TOP - 113)
     assert.equal(timers.length, 1)
     timers[0]()
-    assert.equal(dom.scrollCalls[1][0].top, HEADING_TOP - 88)
+    assert.equal(dom.scrollCalls[1][0].top, HEADING_TOP - 113)
+  })
+
+  it('prefers the header layout height when scroll-away reports a bottom of 0', (t) => {
+    const { dir, siteJs } = writeBundle(fixture)
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+    assert.equal(runPatch(dir).status, 0)
+    const dom = fakeDocument({ headerBottom: 0, headerOffset: 113, mastBottom: 0, mastOffset: 40 })
+    runJumper(fs.readFileSync(siteJs, 'utf8'), dom)
+    dom.anchor.onclick({ altKey: false, ctrlKey: false, preventDefault () {} })
+    assert.deepEqual(dom.scrollCalls, [[0, HEADING_TOP - 113]])
   })
 
   it('uses a zero offset when toolbar, mast, and header are all absent', (t) => {

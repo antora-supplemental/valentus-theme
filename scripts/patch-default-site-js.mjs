@@ -1,15 +1,18 @@
 #!/usr/bin/env node
-// Default UI's fragment jumper reads .toolbar.getBoundingClientRect().
-// Valentus has no .toolbar (sticky navbar + .valentus-doc-mast). Release
-// workflow runs this after unzipping Default UI and copying supplemental-ui
-// (that copy does not overlay js/site.js). Only the fragment-jumper assignment
-// is rewritten. The breadcrumb truncation lookup is already null-safe.
+// Default UI's fragment jumper reads .toolbar.getBoundingClientRect().bottom.
+// Valentus has no .toolbar. The sticky header (it contains the doc mast) is
+// translated off-screen by scroll-away, so a live bottom can be 0 while
+// offsetHeight is still the chrome's layout height. Measure on each read and
+// use max(bottom, offsetHeight, 0). Release workflow runs this after unzipping
+// Default UI and copying supplemental-ui (that copy does not overlay js/site.js).
+// Only the fragment-jumper assignment is rewritten. The breadcrumb truncation
+// lookup is already null-safe.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const SAFE_TOOLBAR_LOOKUP =
-  'document.querySelector(".toolbar") || document.querySelector(".valentus-doc-mast") || document.querySelector(".header") || { getBoundingClientRect: function () { return { top: 0, bottom: 0, height: 0 } } }'
+  '(function(){return{getBoundingClientRect:function(){var sels=[".header",".valentus-header",".valentus-doc-mast",".toolbar"],i,el,n;for(i=0;i<sels.length;i++){el=document.querySelector(sels[i]);if(!el)continue;n=Math.max(el.getBoundingClientRect().bottom,el.offsetHeight||0,0);return{top:0,bottom:n,height:n}}return{top:0,bottom:0,height:0}}}})()'
 
 // Assigned in the same comma expression as the scrollTo feature detect:
 //   o=document.querySelector(".toolbar"),i="scrollTo"in document.documentElement

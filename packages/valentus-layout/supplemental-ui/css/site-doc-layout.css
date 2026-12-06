@@ -795,6 +795,13 @@ main.valentus-article > .content > article.doc {
   }
 }
 
+/* Fragment targets sit below the sticky header. Scroll-away translates that
+   header off-screen, so a live bounding rect is not the clearance. 114px is the
+   measured header (navbar + doc mast). Set --valentus-header-height to override. */
+article.doc :is(h1, h2, h3, h4, h5, h6)[id] {
+  scroll-margin-top: calc(var(--valentus-header-height, 114px) + 12px);
+}
+
 /* ——— Section permalinks (§) ———
    Antora UI Default hides `.anchor` with `visibility: hidden`, which removes the
    icon from hit-testing. The glyph also sits at `margin-left: -1.5ex` (slightly

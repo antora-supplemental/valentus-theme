@@ -1,0 +1,18 @@
+= 2026-12-06
+:hide-page:
+:navtree-parent: index.adoc
+:page-audience: Theme maintainers
+:page-usage-context: Changelog detail
+:page-orig-author: Ryan Johnson
+:page-last-author: Cursor agent on behalf of Ryan Johnson
+:page-last-edited: 2026-12-06
+
+== Fragment clearance
+
+Hash URLs and heading links no longer land underneath the sticky header, and a same-page hash click no longer depends on Default UI `site.js` having bound that article.
+
+`scripts/patch-default-site-js.mjs` still rewrites only the fragment-jumper toolbar lookup. The stand-in measures `.header`, then `.valentus-header`, then `.valentus-doc-mast`, then `.toolbar`, on each read. The offset is `max(getBoundingClientRect().bottom, offsetHeight, 0)`. Scroll-away translates the header off-screen, so the live bottom can be 0 while `offsetHeight` is still the chrome height (about 113px). The breadcrumb `.toolbar` lookup is unchanged. If the fragment-jumper assignment disappears from a later Default UI minify, the script still exits non-zero.
+
+`article.doc` headings that have an id use `scroll-margin-top: calc(var(--valentus-header-height, 114px) + 12px)` so a native fragment scroll keeps the same clearance. Hubs can set `--valentus-header-height` when their header is a different height.
+
+`js/valentus-fragment-jump.js` is loaded from `footer-scripts.hbs` after `site.js`. Clicks on same-document hash links inside the article or the TOC scroll the target below the header even after SoftNav has replaced the article. On `SoftNav.on('loaded')` or `soft-nav:loaded`, a `location.hash` that matches an element is scrolled the same way. A link to another page is left for SoftNav. A soft navigation with no matching fragment is left where SoftNav put it.
