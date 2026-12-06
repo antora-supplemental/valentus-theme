@@ -110,7 +110,10 @@ describe('fragment jump delegation', () => {
       scrollingElement: { scrollTop: 0 },
     }
     assert.equal(jump.scrollFragment(live, { scrollTo (...args) { scrolled.push(args) }, pageYOffset: 0 }, '_latest'), true)
-    assert.deepEqual(scrolled, [[0, 500 - 113 - 12]])
+    assert.equal(scrolled.length, 1)
+    assert.equal(scrolled[0][0].left, 0)
+    assert.equal(scrolled[0][0].top, 500 - 113 - 12)
+    assert.equal(scrolled[0][0].behavior, 'instant')
     assert.equal(jump.scrollFragment(live, { scrollTo () {} }, '_missing'), false)
   })
 })
@@ -151,9 +154,13 @@ describe('fragment reanchor after soft navigation', () => {
     }
   }
 
-  function harness (documentY) {
+  function harness (documentY, opts) {
+    const lag = !!(opts && opts.lag)
     let docY = documentY
     const scrolled = []
+    const behaviors = []
+    const styleDuring = []
+    const rootStyle = { scrollBehavior: 'smooth' }
     const img = mediaNode()
     const svg = mediaNode()
     let ro = null
@@ -166,9 +173,17 @@ describe('fragment reanchor after soft navigation', () => {
     const win = {
       pageYOffset: 0,
       listeners: {},
-      scrollTo (_x, y) {
-        scrolled.push(y)
-        this.pageYOffset = y
+      scrollTo (a, b) {
+        let top = b
+        let behavior
+        if (a && typeof a === 'object') {
+          top = a.top
+          behavior = a.behavior
+        }
+        scrolled.push(top)
+        behaviors.push(behavior)
+        styleDuring.push(rootStyle.scrollBehavior)
+        if (!lag) this.pageYOffset = top
       },
       setTimeout (fn, ms) {
         this.timer = { fn, ms }
@@ -187,6 +202,7 @@ describe('fragment reanchor after soft navigation', () => {
     }
     const doc = {
       scrollingElement: null,
+      documentElement: { style: rootStyle },
       listeners: {},
       querySelector (sel) {
         if (sel === '.header') return { offsetHeight: 113 }
@@ -202,6 +218,9 @@ describe('fragment reanchor after soft navigation', () => {
     }
     return {
       scrolled,
+      behaviors,
+      styleDuring,
+      rootStyle,
       img,
       svg,
       win,
@@ -246,6 +265,7 @@ describe('fragment reanchor after soft navigation', () => {
     const load = h.img.listeners.load[0]
     load()
     assert.equal(h.scrolled.length, 2)
+    h.win.listeners.scroll[0]()
     h.win.pageYOffset = 0
     h.win.listeners.scroll[0]()
     h.setLayout(700)
@@ -288,6 +308,26 @@ describe('fragment reanchor after soft navigation', () => {
     page.setLayout(600)
     pageLoad()
     assert.equal(page.scrolled.length, 1)
+  })
+
+  it('keeps the watch when its own scroll is still off target, then a spacer realigns', () => {
+    const h = harness(500, { lag: true })
+    arm(h)
+    assert.equal(h.behaviors[0], 'instant')
+    assert.equal(h.styleDuring[0], 'auto')
+    assert.equal(h.rootStyle.scrollBehavior, 'smooth')
+    assert.equal(h.win.pageYOffset, 0)
+    h.win.listeners.scroll[0]()
+    h.setLayout(500 + 480)
+    h.fireResize()
+    assert.equal(h.scrolled.at(-1), 980 - 125)
+    h.win.listeners.scroll[0]()
+    h.win.pageYOffset = 0
+    h.win.listeners.scroll[0]()
+    const frozen = h.scrolled.length
+    h.setLayout(2000)
+    h.fireResize()
+    assert.equal(h.scrolled.length, frozen)
   })
 
   it('stops when the bounded window ends', () => {

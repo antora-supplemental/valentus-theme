@@ -50,10 +50,17 @@ function chromeBox (bottom, offset) {
   }
 }
 
-function fakeDocument ({ mastBottom, mastOffset, headerBottom, headerOffset } = {}) {
-  const heading = { id: '_latest', offsetTop: HEADING_TOP, offsetParent: null }
-  const article = {
-    contains (node) { return node === heading },
+function fakeDocument ({ mastBottom, mastOffset, headerBottom, headerOffset, headingTop = HEADING_TOP } = {}) {
+  const heading = {
+    id: '_latest',
+    offsetTop: 1,
+    offsetParent: null,
+    getBoundingClientRect () { return { top: headingTop, bottom: headingTop + 24, height: 24 } },
+  }
+  let current = heading
+  let article = {
+    isConnected: true,
+    contains (node) { return node === current },
   }
   const mast = chromeBox(mastBottom, mastOffset)
   const header = chromeBox(headerBottom, headerOffset)
@@ -78,7 +85,7 @@ function fakeDocument ({ mastBottom, mastOffset, headerBottom, headerOffset } = 
       if (sel === 'a[href^="#"]') return [anchor]
       return []
     },
-    getElementById (id) { return id === '_latest' ? heading : null },
+    getElementById (id) { return id === '_latest' ? current : null },
     addEventListener () {},
     removeEventListener () {},
   }
@@ -88,17 +95,35 @@ function fakeDocument ({ mastBottom, mastOffset, headerBottom, headerOffset } = 
     removeEventListener () {},
     scrollTo (...args) { scrollCalls.push(args) },
   }
-  return { document, window, anchor, scrollCalls, windowListeners }
+  return {
+    document,
+    window,
+    anchor,
+    scrollCalls,
+    windowListeners,
+    replaceArticle (nextArticle, nextHeading) {
+      article = nextArticle
+      if (nextHeading) current = nextHeading
+    },
+  }
 }
 
 function runJumper (source, dom) {
   const timers = []
+  timers.cleared = new Set()
   vm.runInNewContext(jumperSource(source), {
     document: dom.document,
     window: dom.window,
     setTimeout (fn) { timers.push(fn); return timers.length },
+    clearTimeout (id) { timers.cleared.add(id) },
   }, { filename: 'site.js' })
   return timers
+}
+
+function runPending (timers) {
+  for (let i = 0; i < timers.length; i++) {
+    if (!timers.cleared.has(i + 1)) timers[i]()
+  }
 }
 
 describe('patch-default-site-js', () => {
@@ -194,9 +219,97 @@ describe('patch-default-site-js', () => {
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
     assert.equal(runPatch(dir).status, 0)
     const once = fs.readFileSync(siteJs, 'utf8')
+    assert.equal((once.match(/soft-nav:loaded/g) || []).length, 1)
+    assert.equal(once.includes('c.contains'), false)
+    assert.equal(once.includes('getBoundingClientRect().top'), true)
     const again = runPatch(dir)
     assert.equal(again.status, 0, again.stderr)
     assert.equal(fs.readFileSync(siteJs, 'utf8'), once)
+    assert.equal((fs.readFileSync(siteJs, 'utf8').match(/soft-nav:loaded/g) || []).length, 1)
+  })
+
+  it('does not scroll to 0 after the article node is replaced', (t) => {
+    const { dir, siteJs } = writeBundle(fixture)
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+    assert.equal(runPatch(dir).status, 0)
+    const patched = fs.readFileSync(siteJs, 'utf8')
+    const dom = fakeDocument({ headerBottom: 0, headerOffset: 113 })
+    const timers = runJumper(patched, dom)
+    const detachedHeading = {
+      id: '_latest',
+      getBoundingClientRect () { return { top: 0 } },
+    }
+    dom.replaceArticle({
+      isConnected: true,
+      contains () { return false },
+    }, detachedHeading)
+    dom.window.location.hash = '#_latest'
+    dom.windowListeners.load()
+    runPending(timers)
+    assert.equal(dom.scrollCalls.length, 0)
+
+    const deep = {
+      id: '_latest',
+      getBoundingClientRect () { return { top: 5000 } },
+    }
+    const live = fakeDocument({ headerBottom: 0, headerOffset: 113 })
+    const liveTimers = runJumper(patched, live)
+    live.replaceArticle({
+      isConnected: true,
+      contains (node) { return node === deep },
+    }, deep)
+    live.window.location.hash = '#_latest'
+    live.windowListeners.load()
+    runPending(liveTimers)
+    assert.ok(live.scrollCalls.length >= 1)
+    for (const call of live.scrollCalls) {
+      const top = call[0] && typeof call[0] === 'object' ? call[0].top : call[1]
+      assert.equal(top, 5000 - 125)
+      assert.ok(top > 0)
+    }
+  })
+
+  it('drops the load retry after soft-nav:loaded', (t) => {
+    const { dir, siteJs } = writeBundle(fixture)
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+    assert.equal(runPatch(dir).status, 0)
+    const dom = fakeDocument({ headerBottom: 0, headerOffset: 113, headingTop: 5000 })
+    const timers = runJumper(fs.readFileSync(siteJs, 'utf8'), dom)
+    dom.window.location.hash = '#_latest'
+    assert.equal(typeof dom.windowListeners['soft-nav:loaded'], 'function')
+    dom.windowListeners['soft-nav:loaded']()
+    dom.windowListeners.load()
+    runPending(timers)
+    assert.equal(dom.scrollCalls.length, 0)
+
+    const scheduled = fakeDocument({ headerBottom: 0, headerOffset: 113 })
+    const scheduledTimers = runJumper(fs.readFileSync(siteJs, 'utf8'), scheduled)
+    scheduled.window.location.hash = '#_latest'
+    scheduled.windowListeners.load()
+    assert.equal(scheduled.scrollCalls.length, 1)
+    scheduled.windowListeners['soft-nav:loaded']()
+    assert.equal(scheduledTimers.cleared.size, 1)
+    const beforeRetry = scheduled.scrollCalls.length
+    runPending(scheduledTimers)
+    assert.equal(scheduled.scrollCalls.length, beforeRetry)
+  })
+
+  it('jumps a connected heading with the 12px pad', (t) => {
+    const { dir, siteJs } = writeBundle(fixture)
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+    assert.equal(runPatch(dir).status, 0)
+    const dom = fakeDocument({ headerBottom: 0, headerOffset: 113 })
+    const timers = runJumper(fs.readFileSync(siteJs, 'utf8'), dom)
+    dom.window.scrollY = 40
+    dom.anchor.onclick({ altKey: false, ctrlKey: false, preventDefault () {} })
+    assert.deepEqual(dom.scrollCalls, [[0, HEADING_TOP + 40 - 125]])
+    dom.scrollCalls.length = 0
+    dom.window.location.hash = '#_latest'
+    dom.windowListeners.load()
+    assert.equal(dom.scrollCalls[0][0].behavior, 'instant')
+    assert.equal(dom.scrollCalls[0][0].top, HEADING_TOP + 40 - 125)
+    timers[0]()
+    assert.equal(dom.scrollCalls[1][0].top, HEADING_TOP + 40 - 125)
   })
 
   it('exits non-zero when the fragment-jumper assignment is missing', (t) => {

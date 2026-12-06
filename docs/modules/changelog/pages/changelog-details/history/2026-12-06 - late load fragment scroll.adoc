@@ -1,0 +1,18 @@
+= 2026-12-06
+:hide-page:
+:navtree-parent: index.adoc
+:page-audience: Theme maintainers
+:page-usage-context: Changelog detail
+:page-orig-author: Ryan Johnson
+:page-last-author: Cursor agent on behalf of Ryan Johnson
+:page-last-edited: 2026-12-06
+
+== Late load fragment scroll
+
+Default UI `site.js` captured `article.doc` once, when the script started. `SoftNav.navigate` swaps that node out. The `load` handler still called the old offset walk on the detached article, got 0, and scrolled to `0 - (header height + 12)`. Diagrams inserted before `load` hold that event until they finish, which is when the jump was wiped. A 250ms retry pinned the page at the top.
+
+`scripts/patch-default-site-js.mjs` now rewrites the jumper function as well as the toolbar stand-in. Every jump re-queries `article.doc`. If the heading is not inside that connected article, the jumper returns without scrolling. The target is `getBoundingClientRect().top + scrollY - clearance`. Clearance is still the header, mast, or toolbar measurement plus 12px, and 0 when none of those elements exist. The breadcrumb `.toolbar` lookup is unchanged.
+
+The same patch listens for `soft-nav:loaded` and removes the `window` `load` listener and any pending retry. A late `load` cannot scroll the heading away after a soft navigation. A direct `#hash` load, before any soft navigation, still runs that listener and still applies the 12px pad. Running the patch on an already patched `site.js` leaves the file as it is.
+
+`js/valentus-fragment-jump.js` writes fragment scrolls with `behavior: instant` and sets `scroll-behavior: auto` for that write, so `html { scroll-behavior: smooth }` cannot animate them. Scroll events from the write are ignored, including one leftover event immediately afterward. Wheel, touchmove, and page, arrow, or space keys (not space in a field) still cancel the two-second watch. A resize, image load, or spacer inside that window still realigns the heading.

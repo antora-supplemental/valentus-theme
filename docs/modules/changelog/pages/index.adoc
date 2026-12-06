@@ -28,6 +28,12 @@ Public labels use **`VALENTUS_SEMVER+antora.N`** (example: `2.0.0+antora.3`).
 
 == 2026-12-06
 
+=== v4.3.8 late load fragment scroll
+
+* **Late load.** Default UI `site.js` measured the heading against the `article.doc` it captured at startup. After a soft navigation that node is gone, so the `load` handler scrolled to the top once diagrams finished. The patch reads the live article on every jump, skips the jump when the heading is not in that article, and drops the `load` handler and its retry on `soft-nav:loaded`. A direct `#hash` load that has not soft-navigated still scrolls with the 12px pad.
+* **Smooth re-anchor.** The footer fragment jumper writes its scroll with `behavior: instant` and ignores the scroll events from that write. `html { scroll-behavior: smooth }` no longer cancels the two-second watch. A layout change inside the window still realigns the heading. Wheel, touch, and page, arrow, or space keys still cancel it.
+* Detail: xref:changelog-details/history/2026-12-06 - late load fragment scroll.adoc[late load fragment scroll].
+
 === v4.3.7 fragment pad and re-anchor
 
 * **Fragment pad.** The Default UI fragment-jumper shim adds 12px when it finds a header, mast, or toolbar, matching the footer jumper and `scroll-margin-top`. When none of those is found, the offset stays 0.

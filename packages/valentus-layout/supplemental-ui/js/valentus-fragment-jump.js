@@ -5,6 +5,33 @@
 
   var HEADER_PAD = 12
   var FRAGMENT_REANCHOR_MS = 2000
+  // html { scroll-behavior: smooth } animates a bare scrollTo. Ignore that write
+  // and one leftover scroll event so the re-anchor watch stays armed.
+  var ownScrollDepth = 0
+  var ownScrollLeftover = 0
+
+  function writeFragmentScroll (doc, win, top) {
+    if (!win || typeof win.scrollTo !== 'function') return
+    ownScrollDepth++
+    var root = doc && doc.documentElement
+    var styled = root && root.style
+    var prev
+    if (styled) {
+      prev = styled.scrollBehavior
+      styled.scrollBehavior = 'auto'
+    }
+    try {
+      try {
+        win.scrollTo({ left: 0, top: top, behavior: 'instant' })
+      } catch (e) {
+        win.scrollTo(0, top)
+      }
+    } finally {
+      if (styled) styled.scrollBehavior = prev || ''
+      ownScrollDepth--
+      ownScrollLeftover = 1
+    }
+  }
 
   /**
    * Layout height of the sticky chrome. Scroll-away translates the header, so
@@ -93,7 +120,7 @@
   /**
    * After a soft-navigation fragment scroll, keep the target aligned while
    * images and themed-svg change the article height. Stops at FRAGMENT_REANCHOR_MS
-   * or on a user scroll. Our own scrollTo is not a user scroll.
+   * or on a user scroll. Our own instant scrollTo is not a user scroll.
    */
   function startFragmentReanchor (doc, win, id) {
     if (!doc || !win || !id) return function () {}
@@ -147,11 +174,13 @@
       var top = measure()
       if (top == null || top === alignedTo) return
       alignedTo = top
-      win.scrollTo(0, top)
+      writeFragmentScroll(doc, win, top)
     }
 
     function onScroll () {
       if (cancelled) return
+      if (ownScrollDepth) return
+      if (ownScrollLeftover) { ownScrollLeftover = 0; return }
       if (alignedTo != null && Math.abs(currentY() - alignedTo) <= 1) return
       stop()
     }
@@ -198,7 +227,7 @@
     var y = 0
     if (doc.scrollingElement && typeof doc.scrollingElement.scrollTop === 'number') y = doc.scrollingElement.scrollTop
     else if (typeof win.pageYOffset === 'number') y = win.pageYOffset
-    win.scrollTo(0, fragmentScrollTop(el.getBoundingClientRect().top, y, headerClearance(doc)))
+    writeFragmentScroll(doc, win, fragmentScrollTop(el.getBoundingClientRect().top, y, headerClearance(doc)))
     return true
   }
 
