@@ -28,9 +28,12 @@ Public labels use **`VALENTUS_SEMVER+antora.N`** (example: `2.0.0+antora.3`).
 
 == 2026-12-05
 
-=== Header logo and title are links, not buttons
+=== v4.3.4 header links, nav scroll and Schema.org
 
-* The header logo no longer gets a tinted fill on hover, and in dark mode the site title no longer gets the Default UI `navbar-item` hover fill from Valentus Paint. Both fade slightly instead, like a link, and keep a 2px focus ring for the keyboard. The theme toggle and GitHub icon stay real icon buttons with a hover fill. Detail: xref:changelog-details/history/2026-12-05 - header brand hover.adoc[header brand hover].
+* **Header logo and title are links, not buttons.** The header logo no longer gets a tinted fill on hover, and in dark mode the site title no longer gets the Default UI `navbar-item` hover fill from Valentus Paint. Both fade slightly instead, like a link, and keep a 2px focus ring for the keyboard. The theme toggle and GitHub icon stay real icon buttons with a hover fill. Detail: xref:changelog-details/history/2026-12-05 - header brand hover.adoc[header brand hover].
+* **Nav scroll.** The nav panel keeps two-axis horizontal scroll with thin scrollbars, and the mobile drawer layers above the search dock.
+* **Schema.org.** Docs pages emit JSON-LD from `partials/head-schema-org.hbs`; playbook keys `schema_org_name` and `schema_org_url` name the organization.
+* **Footer demo.** The footer demo link reads its URL from theme metadata.
 
 == 2026-11-13
 
