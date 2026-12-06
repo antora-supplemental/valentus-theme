@@ -1,8 +1,10 @@
-/*! Valentus fragment jumps: clearance under the sticky header, including after SoftNav. */
+/*! Valentus fragment jumps: clearance under the sticky header, including after SoftNav.
+ * A soft-nav fragment is re-aligned for a short window while images and themed-svg load. */
 ;(function () {
   'use strict'
 
   var HEADER_PAD = 12
+  var FRAGMENT_REANCHOR_MS = 2000
 
   /**
    * Layout height of the sticky chrome. Scroll-away translates the header, so
@@ -77,6 +79,118 @@
     return id
   }
 
+  function isUserScrollKey (ev) {
+    if (!ev) return false
+    var k = ev.key
+    if (k !== ' ' && k !== 'Spacebar' && k !== 'PageUp' && k !== 'PageDown' &&
+        k !== 'ArrowUp' && k !== 'ArrowDown' && k !== 'ArrowLeft' && k !== 'ArrowRight') return false
+    var t = ev.target
+    var tag = t && t.tagName
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return false
+    return true
+  }
+
+  /**
+   * After a soft-navigation fragment scroll, keep the target aligned while
+   * images and themed-svg change the article height. Stops at FRAGMENT_REANCHOR_MS
+   * or on a user scroll. Our own scrollTo is not a user scroll.
+   */
+  function startFragmentReanchor (doc, win, id) {
+    if (!doc || !win || !id) return function () {}
+    var cancelled = false
+    var alignedTo = null
+    var cleaners = []
+    var observer = null
+    var timer = null
+    var deadline = Date.now() + FRAGMENT_REANCHOR_MS
+
+    function listen (target, type, fn) {
+      if (!target || typeof target.addEventListener !== 'function') return
+      target.addEventListener(type, fn)
+      cleaners.push(function () {
+        if (typeof target.removeEventListener === 'function') target.removeEventListener(type, fn)
+      })
+    }
+
+    function stop () {
+      if (cancelled) return
+      cancelled = true
+      if (observer && typeof observer.disconnect === 'function') observer.disconnect()
+      observer = null
+      if (timer != null && typeof win.clearTimeout === 'function') win.clearTimeout(timer)
+      timer = null
+      for (var i = 0; i < cleaners.length; i++) cleaners[i]()
+      cleaners = []
+    }
+
+    function currentY () {
+      if (doc.scrollingElement && typeof doc.scrollingElement.scrollTop === 'number') return doc.scrollingElement.scrollTop
+      if (typeof win.pageYOffset === 'number') return win.pageYOffset
+      return 0
+    }
+
+    function measure () {
+      if (typeof doc.getElementById !== 'function') return null
+      var el = doc.getElementById(id)
+      if (!el || typeof el.getBoundingClientRect !== 'function') return null
+      try {
+        var top = el.getBoundingClientRect().top + currentY() - headerClearance(doc)
+        return top < 0 ? 0 : top
+      } catch (e) {
+        return null
+      }
+    }
+
+    function realign () {
+      if (cancelled) return
+      if (Date.now() > deadline) { stop(); return }
+      var top = measure()
+      if (top == null || top === alignedTo) return
+      alignedTo = top
+      win.scrollTo(0, top)
+    }
+
+    function onScroll () {
+      if (cancelled) return
+      if (alignedTo != null && Math.abs(currentY() - alignedTo) <= 1) return
+      stop()
+    }
+
+    alignedTo = measure()
+    listen(win, 'wheel', stop)
+    listen(doc, 'wheel', stop)
+    listen(win, 'touchmove', stop)
+    listen(doc, 'touchmove', stop)
+    listen(win, 'keydown', function (ev) { if (isUserScrollKey(ev)) stop() })
+    listen(doc, 'keydown', function (ev) { if (isUserScrollKey(ev)) stop() })
+    listen(win, 'scroll', onScroll)
+
+    var root = typeof doc.querySelector === 'function'
+      ? (doc.querySelector('article.doc') || doc.querySelector('article'))
+      : null
+    if (root && typeof win.ResizeObserver === 'function') {
+      try {
+        observer = new win.ResizeObserver(function () { realign() })
+        observer.observe(root)
+      } catch (e) {
+        observer = null
+      }
+    }
+    if (root && typeof root.querySelectorAll === 'function') {
+      var nodes = root.querySelectorAll('img, themed-svg')
+      var n
+      for (n = 0; nodes && n < nodes.length; n++) {
+        listen(nodes[n], 'load', realign)
+        listen(nodes[n], 'error', realign)
+      }
+    }
+    if (typeof win.setTimeout === 'function') {
+      timer = win.setTimeout(stop, FRAGMENT_REANCHOR_MS)
+      if (timer && typeof timer.unref === 'function') timer.unref()
+    }
+    return stop
+  }
+
   function scrollFragment (doc, win, id) {
     if (!doc || !win || !id || typeof doc.getElementById !== 'function') return false
     var el = doc.getElementById(id)
@@ -97,6 +211,8 @@
       acceptHashClick: acceptHashClick,
       loadedFragmentId: loadedFragmentId,
       scrollFragment: scrollFragment,
+      FRAGMENT_REANCHOR_MS: FRAGMENT_REANCHOR_MS,
+      startFragmentReanchor: startFragmentReanchor,
     }
   }
   if (typeof window === 'undefined' || typeof document === 'undefined') return
@@ -112,10 +228,17 @@
     scrollFragment(document, window, id)
   })
 
+  var pageReanchor = null
+
   function onSoftLoaded () {
+    if (pageReanchor) {
+      pageReanchor()
+      pageReanchor = null
+    }
     var id = loadedFragmentId(window.location.hash, document)
     if (!id) return
     scrollFragment(document, window, id)
+    pageReanchor = startFragmentReanchor(document, window, id)
   }
 
   if (window.SoftNav && typeof window.SoftNav.on === 'function') window.SoftNav.on('loaded', onSoftLoaded)

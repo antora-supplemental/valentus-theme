@@ -129,4 +129,177 @@ describe('fragment jump wiring', () => {
     assert.match(css, /article\.doc :is\(h1, h2, h3, h4, h5, h6\)\[id\]/)
     assert.match(css, /scroll-margin-top:\s*calc\(var\(--valentus-header-height, 114px\) \+ 12px\)/)
   })
+
+  it('reanchors only after a soft navigation, not on a same-page click', () => {
+    const src = fs.readFileSync(path.join(ui, 'js/valentus-fragment-jump.js'), 'utf8')
+    const loaded = src.slice(src.indexOf('function onSoftLoaded'))
+    assert.match(loaded, /startFragmentReanchor\(document, window, id\)/)
+    const click = src.slice(src.indexOf("document.addEventListener('click'"), src.indexOf('function onSoftLoaded'))
+    assert.doesNotMatch(click, /startFragmentReanchor/)
+  })
+})
+
+describe('fragment reanchor after soft navigation', () => {
+  function mediaNode () {
+    const listeners = {}
+    return {
+      listeners,
+      addEventListener (type, fn) { (listeners[type] = listeners[type] || []).push(fn) },
+      removeEventListener (type, fn) {
+        listeners[type] = (listeners[type] || []).filter((item) => item !== fn)
+      },
+    }
+  }
+
+  function harness (documentY) {
+    let docY = documentY
+    const scrolled = []
+    const img = mediaNode()
+    const svg = mediaNode()
+    let ro = null
+    const article = {
+      querySelectorAll (sel) {
+        assert.equal(sel, 'img, themed-svg')
+        return [img, svg]
+      },
+    }
+    const win = {
+      pageYOffset: 0,
+      listeners: {},
+      scrollTo (_x, y) {
+        scrolled.push(y)
+        this.pageYOffset = y
+      },
+      setTimeout (fn, ms) {
+        this.timer = { fn, ms }
+        return this.timer
+      },
+      clearTimeout () { this.timer = null },
+      addEventListener (type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn) },
+      removeEventListener (type, fn) {
+        this.listeners[type] = (this.listeners[type] || []).filter((item) => item !== fn)
+      },
+      ResizeObserver: class {
+        constructor (cb) { this.cb = cb; ro = this }
+        observe () {}
+        disconnect () { this.dead = true }
+      },
+    }
+    const doc = {
+      scrollingElement: null,
+      listeners: {},
+      querySelector (sel) {
+        if (sel === '.header') return { offsetHeight: 113 }
+        if (sel === 'article.doc') return article
+        return null
+      },
+      getElementById (id) {
+        if (id !== '_latest') return null
+        return { getBoundingClientRect: () => ({ top: docY - win.pageYOffset }) }
+      },
+      addEventListener (type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn) },
+      removeEventListener () {},
+    }
+    return {
+      scrolled,
+      img,
+      svg,
+      win,
+      doc,
+      setLayout (y) { docY = y },
+      fireResize () { ro.cb() },
+      observer () { return ro },
+    }
+  }
+
+  function arm (h) {
+    jump.scrollFragment(h.doc, h.win, '_latest')
+    const stop = jump.startFragmentReanchor(h.doc, h.win, '_latest')
+    return stop
+  }
+
+  it('re-scrolls when an image or themed-svg changes the target', () => {
+    assert.equal(jump.FRAGMENT_REANCHOR_MS, 2000)
+    const h = harness(500)
+    const stop = arm(h)
+    assert.deepEqual(h.scrolled, [500 - 125])
+    h.setLayout(580)
+    h.img.listeners.load[0]()
+    assert.deepEqual(h.scrolled, [375, 580 - 125])
+    h.setLayout(640)
+    h.svg.listeners.error[0]()
+    assert.equal(h.scrolled.at(-1), 640 - 125)
+    h.fireResize()
+    assert.equal(h.scrolled.length, 3)
+    h.setLayout(700)
+    h.fireResize()
+    assert.equal(h.scrolled.at(-1), 700 - 125)
+    stop()
+    assert.equal(h.observer().dead, true)
+  })
+
+  it('does not treat its own scrollTo as a user cancel', () => {
+    const h = harness(500)
+    const stop = arm(h)
+    h.win.listeners.scroll[0]()
+    h.setLayout(580)
+    const load = h.img.listeners.load[0]
+    load()
+    assert.equal(h.scrolled.length, 2)
+    h.win.pageYOffset = 0
+    h.win.listeners.scroll[0]()
+    h.setLayout(700)
+    load()
+    assert.equal(h.scrolled.length, 2)
+    stop()
+  })
+
+  it('cancels on wheel, touch, and scroll keys, not on space in a field', () => {
+    const h = harness(500)
+    arm(h)
+    h.win.listeners.keydown[0]({ key: ' ', target: { tagName: 'INPUT' } })
+    h.setLayout(560)
+    h.img.listeners.load[0]()
+    assert.equal(h.scrolled.length, 2)
+    const load = h.img.listeners.load[0]
+    h.win.listeners.keydown[0]({ key: 'ArrowDown', target: { tagName: 'BODY' } })
+    h.setLayout(600)
+    load()
+    h.fireResize()
+    assert.equal(h.scrolled.length, 2)
+    const again = harness(500)
+    arm(again)
+    const svgLoad = again.svg.listeners.load[0]
+    again.win.listeners.wheel[0]()
+    again.setLayout(600)
+    svgLoad()
+    assert.equal(again.scrolled.length, 1)
+    const touch = harness(500)
+    arm(touch)
+    const imgError = touch.img.listeners.error[0]
+    touch.win.listeners.touchmove[0]()
+    touch.setLayout(600)
+    imgError()
+    assert.equal(touch.scrolled.length, 1)
+    const page = harness(500)
+    arm(page)
+    const pageLoad = page.img.listeners.load[0]
+    page.win.listeners.keydown[0]({ key: 'PageDown', target: { tagName: 'BODY' } })
+    page.setLayout(600)
+    pageLoad()
+    assert.equal(page.scrolled.length, 1)
+  })
+
+  it('stops when the bounded window ends', () => {
+    const h = harness(500)
+    arm(h)
+    assert.equal(h.win.timer.ms, jump.FRAGMENT_REANCHOR_MS)
+    const load = h.img.listeners.load[0]
+    const resize = h.observer().cb
+    h.win.timer.fn()
+    h.setLayout(640)
+    load()
+    resize()
+    assert.deepEqual(h.scrolled, [375])
+  })
 })

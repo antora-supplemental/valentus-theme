@@ -28,6 +28,12 @@ Public labels use **`VALENTUS_SEMVER+antora.N`** (example: `2.0.0+antora.3`).
 
 == 2026-12-06
 
+=== v4.3.7 fragment pad and re-anchor
+
+* **Fragment pad.** The Default UI fragment-jumper shim adds 12px when it finds a header, mast, or toolbar, matching the footer jumper and `scroll-margin-top`. When none of those is found, the offset stays 0.
+* **Hash re-anchor.** After `SoftNav.on('loaded')` or `soft-nav:loaded` scrolls to a fragment, the footer jumper keeps that heading aligned for two seconds while images and `themed-svg` change the article height. Wheel, touch, and page, arrow, or space keys cancel it. The jumper's own `scrollTo` does not, and it does not scroll back after the reader has moved.
+* Detail: xref:changelog-details/history/2026-12-06 - fragment reanchor.adoc[fragment pad and re-anchor].
+
 === v4.3.6 fragment clearance
 
 * **Fragment clearance.** Hash targets stay below the sticky header. The fragment jumper uses the header's layout height when scroll-away has translated the mast off-screen (`offsetHeight` wins over a transformed bottom of 0). Article headings with ids get a `scroll-margin-top` for native fragment scrolling. A footer script handles in-article and TOC hash clicks after a soft navigation, when Default UI `site.js` is still holding the old article, and scrolls to `location.hash` after `SoftNav.on('loaded')` or `soft-nav:loaded`. Detail: xref:changelog-details/history/2026-12-06 - fragment jump clearance.adoc[fragment clearance].

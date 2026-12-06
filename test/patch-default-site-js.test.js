@@ -130,15 +130,15 @@ describe('patch-default-site-js', () => {
     const dom = fakeDocument({ mastBottom: 0, mastOffset: 113 })
     const timers = runJumper(patched, dom)
     dom.anchor.onclick({ altKey: false, ctrlKey: false, preventDefault () {} })
-    assert.deepEqual(dom.scrollCalls.at(-1), [0, HEADING_TOP - 113])
+    assert.deepEqual(dom.scrollCalls.at(-1), [0, HEADING_TOP - 125])
     dom.scrollCalls.length = 0
     dom.window.location.hash = '#_latest'
     assert.equal(typeof dom.windowListeners.load, 'function')
     dom.windowListeners.load()
-    assert.equal(dom.scrollCalls[0][0].top, HEADING_TOP - 113)
+    assert.equal(dom.scrollCalls[0][0].top, HEADING_TOP - 125)
     assert.equal(timers.length, 1)
     timers[0]()
-    assert.equal(dom.scrollCalls[1][0].top, HEADING_TOP - 113)
+    assert.equal(dom.scrollCalls[1][0].top, HEADING_TOP - 125)
   })
 
   it('prefers the header layout height when scroll-away reports a bottom of 0', (t) => {
@@ -148,7 +148,25 @@ describe('patch-default-site-js', () => {
     const dom = fakeDocument({ headerBottom: 0, headerOffset: 113, mastBottom: 0, mastOffset: 40 })
     runJumper(fs.readFileSync(siteJs, 'utf8'), dom)
     dom.anchor.onclick({ altKey: false, ctrlKey: false, preventDefault () {} })
-    assert.deepEqual(dom.scrollCalls, [[0, HEADING_TOP - 113]])
+    assert.deepEqual(dom.scrollCalls, [[0, HEADING_TOP - 125]])
+  })
+
+  it('adds 12px when chrome offsetHeight is 113 and stays 0 when chrome is absent', (t) => {
+    const { dir } = writeBundle(fixture)
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+    assert.equal(runPatch(dir).status, 0)
+    const found = vm.runInNewContext(SAFE_TOOLBAR_LOOKUP, {
+      document: fakeDocument({ headerBottom: 0, headerOffset: 113 }).document,
+    })
+    const box = found.getBoundingClientRect()
+    assert.equal(box.bottom, 125)
+    assert.equal(box.height, 125)
+    const absent = vm.runInNewContext(SAFE_TOOLBAR_LOOKUP, {
+      document: fakeDocument({}).document,
+    })
+    const empty = absent.getBoundingClientRect()
+    assert.equal(empty.bottom, 0)
+    assert.equal(empty.height, 0)
   })
 
   it('uses a zero offset when toolbar, mast, and header are all absent', (t) => {
@@ -168,7 +186,7 @@ describe('patch-default-site-js', () => {
     const dom = fakeDocument({ headerBottom: 40 })
     runJumper(fs.readFileSync(siteJs, 'utf8'), dom)
     dom.anchor.onclick({ altKey: false, ctrlKey: false, preventDefault () {} })
-    assert.deepEqual(dom.scrollCalls, [[0, HEADING_TOP - 40]])
+    assert.deepEqual(dom.scrollCalls, [[0, HEADING_TOP - 52]])
   })
 
   it('succeeds again when the bundle is already patched', (t) => {

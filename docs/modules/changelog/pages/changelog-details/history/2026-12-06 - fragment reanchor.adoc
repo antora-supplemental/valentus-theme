@@ -1,0 +1,14 @@
+= 2026-12-06
+:hide-page:
+:navtree-parent: index.adoc
+:page-audience: Theme maintainers
+:page-usage-context: Changelog detail
+:page-orig-author: Ryan Johnson
+:page-last-author: Cursor agent on behalf of Ryan Johnson
+:page-last-edited: 2026-12-06
+
+== Fragment pad and re-anchor
+
+A direct `#hash` load was short by 12px. `scripts/patch-default-site-js.mjs` still rewrites only the fragment-jumper toolbar lookup. When `.header`, `.valentus-header`, `.valentus-doc-mast`, or `.toolbar` is found, the stand-in now reports `max(bottom, offsetHeight, 0) + 12` for both `bottom` and `height`. That matches `valentus-fragment-jump.js` and `scroll-margin-top`. When none of those elements is found, the offset stays 0. An offsetHeight of 113 becomes a bottom of 125. The breadcrumb `.toolbar` lookup is unchanged, and a second run of the patch leaves an already patched `site.js` alone.
+
+After a soft navigation, images and `<themed-svg>` can expand once the first scroll has landed, so the heading drifts back under the sticky header. `js/valentus-fragment-jump.js` scrolls to `location.hash` on `SoftNav.on('loaded')` or `soft-nav:loaded`, then watches the article for about two seconds (`FRAGMENT_REANCHOR_MS`). A `ResizeObserver` on `article.doc`, and `load` or `error` on `img` and `themed-svg` inside it, scroll the same heading again if its position changed. Wheel, touchmove, and page, arrow, or space keys (not those keys in a field) cancel the watch. A scroll event that is still on the position just written is ignored, so the jumper's own `scrollTo` does not cancel it. After the reader has scrolled, the page does not jump back. A same-page heading click still scrolls once and does not start that watch.
