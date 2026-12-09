@@ -389,6 +389,23 @@ body.valentus-side-panels html.dark-theme {
     box-sizing: border-box;
   }
 
+  /* Reserve the TOC rail width on desktop even when a page has no TOC (no headings,
+     body.-toc, 404, or aside removed by Default UI site.js) so nav + article never shift. */
+  .body.valentus-body > aside.toc.sidebar.is-empty,
+  body.-toc .body.valentus-body > aside.toc.sidebar {
+    display: block !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .body.valentus-body:not(:has(> aside.toc.sidebar))::after {
+    content: "";
+    flex: 0 0 var(--valentus-toc-width);
+    width: var(--valentus-toc-width);
+    order: 1;
+    pointer-events: none;
+  }
+
   footer.footer {
     align-self: stretch;
     width: 100%;

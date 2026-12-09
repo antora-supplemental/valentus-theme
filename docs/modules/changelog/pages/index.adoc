@@ -26,6 +26,13 @@ Public labels use **`VALENTUS_SEMVER+antora.N`** (example: `2.0.0+antora.3`).
 * Git tags stay pure semver (`v2.0.0`). Release titles and this changelog use the full label.
 * Historical **1.x** releases were all Antora 3 → documented as `1.x.y+antora.3`. Existing tags (`v1.0.0`, …) were **not** renamed.
 
+== 2026-12-09
+
+=== v4.3.9 reserve empty ToC column
+
+* **Reserved ToC rail.** Pages without section headings or marked with `-toc` keep the right-hand `--valentus-toc-width` column reserved on desktop viewports via `.body.valentus-body > aside.toc.sidebar.is-empty` (`visibility: hidden`), `body.-toc .body.valentus-body > aside.toc.sidebar`, and `.body.valentus-body:not(:has(> aside.toc.sidebar))::after`, preventing article and nav column shifts across pages.
+* **Clean empty state.** `site-page-toc.js` marks pages without headings `aside.toc.sidebar.is-empty` (`aria-hidden="true"`, empty `.toc-menu`) by default instead of deleting the aside or synthesizing a single-item title box, and listens to `UiBus` `nav:loaded` alongside `SoftNav` events.
+
 == 2026-12-06
 
 === v4.3.8 late load fragment scroll

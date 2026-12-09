@@ -99,8 +99,20 @@
     return parseFloat(window.getComputedStyle(el)[prop])
   }
 
-  function removeAside (aside) {
-    if (aside && aside.parentNode) aside.parentNode.removeChild(aside)
+  function clearScrollSpy () {
+    if (scrollHandler) {
+      window.removeEventListener('scroll', scrollHandler)
+      scrollHandler = null
+    }
+  }
+
+  function markAsideEmpty (aside) {
+    clearScrollSpy()
+    if (!aside) return
+    aside.classList.add('is-empty')
+    aside.setAttribute('aria-hidden', 'true')
+    var menu = aside.querySelector('.toc-menu')
+    if (menu) menu.innerHTML = ''
   }
 
   function ensureAside (prior) {
@@ -119,8 +131,7 @@
 
   function rebuildPageToc () {
     if (document.querySelector('body.-toc')) {
-      var gone = document.querySelector('aside.toc.sidebar')
-      if (gone) removeAside(gone)
+      markAsideEmpty(document.querySelector('aside.toc.sidebar'))
       return
     }
 
@@ -134,26 +145,37 @@
     if (!aside) return
 
     var levels = parseInt(aside.dataset.levels || '2', 10)
-    if (levels < 0) return
+    if (levels < 0) {
+      markAsideEmpty(aside)
+      return
+    }
 
     var article = document.querySelector('article.doc')
-    if (!article) return
+    if (!article) {
+      markAsideEmpty(aside)
+      return
+    }
 
     var headings = collectHeadings(article, levels)
     if (!headings.length) {
-      // Keep the Contents box on pages without section headings: one entry that jumps
-      // to the page title. Opt out per page/site with data-empty="remove" on the aside.
-      if (aside.dataset.empty === 'remove') {
-        removeAside(aside)
+      // Reserve the TOC rail cleanly on pages without headings unless opt-in data-empty="title"
+      // explicitly asks for a 1-item title jump entry.
+      if (aside.dataset.empty === 'title') {
+        var anchor = ensureTitleAnchor(article)
+        if (anchor) {
+          headings = [anchor]
+        } else {
+          markAsideEmpty(aside)
+          return
+        }
+      } else {
+        markAsideEmpty(aside)
         return
       }
-      var anchor = ensureTitleAnchor(article)
-      if (!anchor) {
-        removeAside(aside)
-        return
-      }
-      headings = [anchor]
     }
+
+    aside.classList.remove('is-empty')
+    aside.removeAttribute('aria-hidden')
 
     var linkByHash = {}
     var list = headings.reduce(function (ul, heading) {
@@ -185,10 +207,7 @@
   }
 
   function bindScrollSpy (aside, menu, headings, linkByHash) {
-    if (scrollHandler) {
-      window.removeEventListener('scroll', scrollHandler)
-      scrollHandler = null
-    }
+    clearScrollSpy()
 
     var tocList = menu.querySelector('ul')
     if (!tocList) return
@@ -272,5 +291,8 @@
     window.SoftNav.on('loaded', rebuildPageToc)
   } else {
     document.addEventListener('soft-nav:loaded', rebuildPageToc)
+  }
+  if (window.UiBus && window.UiBus.events && typeof window.UiBus.events.on === 'function') {
+    window.UiBus.events.on('nav:loaded', rebuildPageToc)
   }
 })()
