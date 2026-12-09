@@ -1,9 +1,9 @@
 {
   "schema": 2,
-  "updated": "2026-12-06T13:19:48.249Z",
+  "updated": "2026-12-09T12:09:09.155Z",
   "scheme": "VALENTUS_SEMVER+antora.N",
-  "latest": "4.3.8",
-  "latest_label": "4.3.8+antora.3",
+  "latest": "4.3.9",
+  "latest_label": "4.3.9+antora.3",
   "latest_antora": "3",
   "lines": {
     "1": {
@@ -37,9 +37,9 @@
       "tag": "v4",
       "valentus": "4",
       "antora": "3",
-      "version": "4.3.8",
-      "label": "4.3.8+antora.3",
-      "current": "4.3.8",
+      "version": "4.3.9",
+      "label": "4.3.9+antora.3",
+      "current": "4.3.9",
       "url": "https://github.com/antora-supplemental/valentus-theme/releases/download/v4/ui-bundle.zip"
     },
     "2.0": {
@@ -118,9 +118,9 @@
       "tag": "v4.3",
       "valentus": "4",
       "antora": "3",
-      "version": "4.3.8",
-      "label": "4.3.8+antora.3",
-      "current": "4.3.8",
+      "version": "4.3.9",
+      "label": "4.3.9+antora.3",
+      "current": "4.3.9",
       "url": "https://github.com/antora-supplemental/valentus-theme/releases/download/v4.3/ui-bundle.zip"
     }
   },
@@ -192,7 +192,8 @@
     "4.3.5": "4.3.5+antora.3",
     "4.3.6": "4.3.6+antora.3",
     "4.3.7": "4.3.7+antora.3",
-    "4.3.8": "4.3.8+antora.3"
+    "4.3.8": "4.3.8+antora.3",
+    "4.3.9": "4.3.9+antora.3"
   },
   "notes": "Git tags remain pure semver (vX.Y.Z). Public labels append +antora.N. Historical 1.x tags were not renamed; labels are documentary."
 }
