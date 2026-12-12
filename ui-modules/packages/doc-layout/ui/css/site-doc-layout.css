@@ -766,33 +766,20 @@ main.valentus-article > .content > article.doc {
 .doc .valentus-page-header h1.page.valentus-page-title,
 .valentus-article .valentus-page-header h1.page.valentus-page-title {
   margin: 0;
-  padding: 0;
+  padding: 0 0 0.1em;
 }
 
 .doc .valentus-page-title,
 .valentus-article .valentus-page-title {
   flex: 1 1 auto;
   min-width: 0;
-  /* Raised line-height + bottom padding fit display-font descenders inside overflow:hidden.
-     Do not split overflow axes — overflow-y:visible with overflow-x:hidden computes to auto
-     and introduces a vertical scrollbar on the title mast. */
+  /* Wrap at every width. overflow:visible keeps display-font descenders unclipped. */
   line-height: 1.35;
   padding-bottom: 0.1em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media screen and (max-width: 480px) {
-  .doc .valentus-page-title,
-  .valentus-article .valentus-page-title {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    line-height: 1.35;
-    overflow: hidden;
-  }
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Fragment targets sit below the sticky header. Scroll-away translates that

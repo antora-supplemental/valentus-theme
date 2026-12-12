@@ -26,6 +26,12 @@ Public labels use **`VALENTUS_SEMVER+antora.N`** (example: `2.0.0+antora.3`).
 * Git tags stay pure semver (`v2.0.0`). Release titles and this changelog use the full label.
 * Historical **1.x** releases were all Antora 3 → documented as `1.x.y+antora.3`. Existing tags (`v1.0.0`, …) were **not** renamed.
 
+== 2026-12-12
+
+=== v4.3.10 wrap page titles
+
+* **Page titles wrap.** The content-area `h1.valentus-page-title` wraps onto new lines at every width instead of a single-line ellipsis or a two-line clamp. Long words and inline code can break (`overflow-wrap: anywhere`). Overflow is visible so descenders stay unclipped. The breadcrumb trail stays a one-line horizontal scroller.
+
 == 2026-12-09
 
 === v4.3.9 reserve empty ToC column
