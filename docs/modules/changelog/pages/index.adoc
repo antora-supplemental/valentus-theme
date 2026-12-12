@@ -32,6 +32,10 @@ Public labels use **`VALENTUS_SEMVER+antora.N`** (example: `2.0.0+antora.3`).
 
 * **Page titles wrap.** The content-area `h1.valentus-page-title` wraps onto new lines at every width instead of a single-line ellipsis or a two-line clamp. Long words and inline code can break (`overflow-wrap: anywhere`). Overflow is visible so descenders stay unclipped. The breadcrumb trail stays a one-line horizontal scroller.
 
+=== v4.3.10 Source line on the toolbar row
+
+* **Source line beside the width control.** On desktop, `.page-context-source-line` sits on the same row as the left-aligned `.valentus-doc-toolbar` / `.valentus-read-width` control, right-aligned in the article column. Mobile keeps the stacked Source line above the title. The layout is CSS-only, so SoftNav article swaps and pages without a Source line stay intact.
+
 == 2026-12-09
 
 === v4.3.9 reserve empty ToC column

@@ -989,6 +989,39 @@ html.dark-theme .valentus-breadcrumb-trail-text {
   margin-bottom: 0.85rem;
 }
 
+/* Desktop: Source line shares the read-width toolbar row (right side). Mobile keeps stacking. */
+@media screen and (min-width: 1024px) {
+  main.valentus-article > .content {
+    position: relative;
+  }
+
+  main.valentus-article > .content > article.doc > header.doc-zone--header {
+    position: static;
+  }
+
+  main.valentus-article > .content:has(.valentus-doc-toolbar):has(.page-context-source-line) > .valentus-doc-toolbar {
+    padding-inline-end: max(var(--valentus-doc-pad-inline), 12.5rem);
+  }
+
+  main.valentus-article > .content:has(.valentus-doc-toolbar) .page-context-source-line {
+    position: absolute;
+    top: var(--valentus-global-rail-top);
+    right: var(--valentus-doc-pad-inline);
+    z-index: 1;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    max-width: min(18rem, calc(100% - 11rem));
+    min-height: var(--valentus-tool-band, 2.15rem);
+    margin: 0;
+    padding: 0;
+    background: var(--valentus-canvas, Canvas);
+    white-space: nowrap;
+  }
+}
+
 /* “View | Edit” in page-context lead table (from @antora-supplemental/page-edit); breadcrumb stub is empty. */
 .page-context-source-actions,
 .doc .page-context-source-actions,
