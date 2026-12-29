@@ -28,6 +28,10 @@ Public labels use **`VALENTUS_SEMVER+antora.N`** (example: `2.0.0+antora.3`).
 
 == 2026-12-29
 
+=== v4.4.1 nav splitter keyboard focus ring
+
+* **Accessible splitter focus.** Added a visible `2px` accent focus outline (`:focus` / `:focus-visible`) on `.valentus-nav-splitter` itself so keyboard navigation and automated focus audits (`contrast-check`) see a clear focus indicator without adding a ring on pointer drag.
+
 === v4.4.0 resizable nav splitter, read-width removal, and source-line alignment
 
 * **Resizable nav splitter.** Replaced the fixed narrow/comfortable/wide column-width button group (`read-width`) with a draggable, keyboard-accessible vertical splitter bar (`.valentus-nav-splitter`) between the left nav tree and the `{doc, ToC}` tuple. Width persists in `localStorage` (`valentus-nav-width`) with FOUC restoration and double-click / `Home` reset.

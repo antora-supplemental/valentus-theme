@@ -429,6 +429,13 @@ body.valentus-side-panels html.dark-theme {
     background: var(--valentus-accent);
   }
 
+  .valentus-nav-splitter:focus,
+  .valentus-nav-splitter:focus-visible {
+    outline: 2px solid var(--valentus-accent);
+    outline-offset: 1px;
+    border-radius: 999px;
+  }
+
   html.valentus-nav-resizing,
   html.valentus-nav-resizing * {
     cursor: col-resize !important;
