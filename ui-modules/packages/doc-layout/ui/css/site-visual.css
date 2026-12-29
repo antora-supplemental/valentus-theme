@@ -320,22 +320,24 @@ body.valentus-side-panels html.dark-theme {
   }
 }
 
+/* Resizable splitter bar between left nav and {doc, ToC} tuple (hidden on mobile). */
+.valentus-nav-splitter {
+  display: none;
+}
+
 @media screen and (min-width: 1024px) {
   /*
-   * Shell: .valentus-shell > .body.valentus-body (nav | main | TOC peers).
-   * Read-width lives in .valentus-doc-toolbar at the top of the article column.
-   * Footer stays outside .valentus-shell (sibling under body); shell flex-grows to pin it.
-   * Width is intrinsic (panels + fixed --valentus-col-gap + doc column); viewport-centered
-   * via align-self + margin-inline:auto. Main shrink-wraps to --valentus-doc-max (no flex grow).
-   * Columns separated by gap only — no vertical rule between nav and content.
+   * Shell: .valentus-shell > .body.valentus-body (nav | splitter | main | TOC peers).
+   * Dragging .valentus-nav-splitter adjusts --valentus-nav-width and trades space
+   * smoothly with the flexible {doc, ToC} tuple.
    */
   .valentus-shell {
     display: flex;
     flex-direction: column;
     align-self: center;
     align-items: stretch;
-    width: fit-content;
-    max-width: 100%;
+    width: 100%;
+    max-width: var(--valentus-shell-outer-max, 96rem);
     margin-inline: auto;
     padding-inline: var(--valentus-shell-pad);
     box-sizing: border-box;
@@ -347,7 +349,7 @@ body.valentus-side-panels html.dark-theme {
     flex-direction: row;
     align-items: stretch;
     align-self: stretch;
-    gap: var(--valentus-col-gap);
+    gap: 0;
     width: 100%;
     max-width: none;
     margin-inline: 0;
@@ -366,13 +368,86 @@ body.valentus-side-panels html.dark-theme {
     overflow-x: hidden;
   }
 
+  .valentus-nav-splitter {
+    position: sticky;
+    top: var(--valentus-chrome-sticky-top);
+    align-self: flex-start;
+    flex: 0 0 12px;
+    width: 12px;
+    height: calc(100vh - var(--valentus-chrome-sticky-top));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline: 0.25rem;
+    cursor: col-resize;
+    touch-action: none;
+    z-index: 4;
+    outline: none;
+    box-sizing: border-box;
+  }
+
+  @supports (height: 100dvh) {
+    .valentus-nav-splitter {
+      height: calc(100dvh - var(--valentus-chrome-sticky-top));
+    }
+  }
+
+  .valentus-nav-splitter::before {
+    content: "";
+    position: absolute;
+    top: var(--valentus-col-rail-top, 0.85rem);
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background: color-mix(in srgb, var(--valentus-border) 80%, transparent);
+    transition: background-color 0.15s ease, width 0.15s ease;
+  }
+
+  .valentus-nav-splitter::after {
+    content: "";
+    position: relative;
+    width: 3px;
+    height: 2.25rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--valentus-ink-muted) 45%, transparent);
+    opacity: 0.55;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+  }
+
+  .valentus-nav-splitter:hover::before,
+  .valentus-nav-splitter:focus-visible::before,
+  html.valentus-nav-resizing .valentus-nav-splitter::before {
+    width: 2px;
+    background: var(--valentus-accent);
+  }
+
+  .valentus-nav-splitter:hover::after,
+  .valentus-nav-splitter:focus-visible::after,
+  html.valentus-nav-resizing .valentus-nav-splitter::after {
+    opacity: 1;
+    background: var(--valentus-accent);
+  }
+
+  html.valentus-nav-resizing,
+  html.valentus-nav-resizing * {
+    cursor: col-resize !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }
+
   main.valentus-article {
-    /* flex-basis: auto so width/max-width transitions drive both grow and shrink */
-    flex: 0 1 auto;
-    width: var(--valentus-doc-max);
-    max-width: var(--valentus-doc-max);
+    flex: 1 1 0;
+    width: auto;
+    max-width: none;
     min-width: 0;
-    transition: width 0.25s ease, max-width 0.25s ease;
+    margin-inline-start: 0.75rem;
+  }
+
+  main.valentus-article > .content > article.doc {
+    max-width: 100% !important;
+    width: 100%;
+    margin-inline: 0 !important;
   }
 
   /* TOC is a body peer now — not nested in main > .content */
@@ -383,6 +458,7 @@ body.valentus-side-panels html.dark-theme {
   .body.valentus-body > aside.toc.sidebar {
     flex: 0 0 var(--valentus-toc-width) !important;
     width: var(--valentus-toc-width) !important;
+    margin-inline-start: var(--valentus-col-gap);
     order: 0 !important;
     padding-top: var(--valentus-toc-rail-top);
     padding-right: 0.35rem;
@@ -402,6 +478,7 @@ body.valentus-side-panels html.dark-theme {
     content: "";
     flex: 0 0 var(--valentus-toc-width);
     width: var(--valentus-toc-width);
+    margin-inline-start: var(--valentus-col-gap);
     order: 1;
     pointer-events: none;
   }
@@ -483,8 +560,8 @@ footer.footer a {
   opacity: 0.85;
 }
 
-.valentus-nav-search #search-input:focus,
-.valentus-tool-search #search-input:focus {
+.valentus-nav-search:not(.valentus-search-chat) #search-input:focus,
+.valentus-tool-search:not(.valentus-search-chat) #search-input:focus {
   /* Solid ring (4.3.2): the old faint accent-soft halo + border tint was a weak
      focus indicator in dark mode. */
   outline: 2px solid var(--valentus-accent);

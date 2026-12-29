@@ -26,6 +26,14 @@ Public labels use **`VALENTUS_SEMVER+antora.N`** (example: `2.0.0+antora.3`).
 * Git tags stay pure semver (`v2.0.0`). Release titles and this changelog use the full label.
 * Historical **1.x** releases were all Antora 3 → documented as `1.x.y+antora.3`. Existing tags (`v1.0.0`, …) were **not** renamed.
 
+== 2026-12-29
+
+=== v4.4.0 resizable nav splitter, read-width removal, and source-line alignment
+
+* **Resizable nav splitter.** Replaced the fixed narrow/comfortable/wide column-width button group (`read-width`) with a draggable, keyboard-accessible vertical splitter bar (`.valentus-nav-splitter`) between the left nav tree and the `{doc, ToC}` tuple. Width persists in `localStorage` (`valentus-nav-width`) with FOUC restoration and double-click / `Home` reset.
+* **Source line alignment.** Removed the double `padding-top` on `.valentus-doc-toolbar`, hid the empty/font-size-only toolbar on desktop so `.page-context-source-line` sits cleanly in flow above the title, and pinned `.page-context-source-line` to the exact toolbar top offset and height when desktop toolbar controls are present.
+* **Compatibility stubs.** Retained `site-read-width.css` and `site-read-width.js` as no-op deprecation stubs so hubs with custom overrides do not 404 or clamp article width.
+
 == 2026-12-12
 
 === v4.3.10 wrap page titles
