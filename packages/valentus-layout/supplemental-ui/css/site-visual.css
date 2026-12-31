@@ -108,7 +108,6 @@ html,
 html body {
   background-color: var(--valentus-canvas) !important;
   color: var(--valentus-ink);
-  transition: var(--valentus-transition);
 }
 
 body,
@@ -198,7 +197,7 @@ a.valentus-header-title {
 .valentus-site-navbar {
   background: var(--valentus-chrome) !important;
   border-bottom-color: var(--valentus-chrome-border) !important;
-  transition: var(--valentus-transition);
+  transition: box-shadow 0.25s ease;
 }
 
 .valentus-site-navbar.is-scrolled {
@@ -660,19 +659,12 @@ footer.footer a {
   transition: var(--valentus-transition);
 }
 
-/* End-controls strip + brand stay in lockstep with the sticky navbar fade.
-   Keep paint transparent so antora-dark-mode’s solid .navbar-menu fill never
-   flashes a different shade while --valentus-chrome transitions. */
+/* Keep paint transparent so antora-dark-mode's solid .navbar-menu fill never
+   flashes a different shade against --valentus-chrome. */
 .header.valentus-header .navbar-menu.valentus-topbar,
 .header.valentus-header .valentus-topbar .navbar-end,
 .header.valentus-header .valentus-header-actions {
   background: transparent !important;
-  transition: var(--valentus-transition);
-}
-
-.valentus-header-vcs .valentus-header-vcs-img,
-.valentus-header-icon-btn.valentus-header-vcs .valentus-header-vcs-img {
-  transition: filter 0.28s ease;
 }
 
 .valentus-header-logo-item {
@@ -680,8 +672,9 @@ footer.footer a {
   transition: var(--valentus-transition);
 }
 
-/* Root theme crossfade (html.color-scheme-animating / View Transitions) ships in
-   @antora-supplemental/color-scheme (chassis) — not a Valentus per-widget selector list. */
+/* Light/dark switching (html.light-dark-mode-switching atomic swap by default;
+   opt-in CSS crossfade / View Transitions) ships in
+   @antora-supplemental/light-dark-mode (chassis) — not a Valentus per-widget selector list. */
 
 /* ——— Breadcrumbs / mast accents ——— */
 .valentus-breadcrumb-trail .valentus-breadcrumb-trail-link,

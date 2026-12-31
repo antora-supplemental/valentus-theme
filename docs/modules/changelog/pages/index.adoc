@@ -26,6 +26,13 @@ Public labels use **`VALENTUS_SEMVER+antora.N`** (example: `2.0.0+antora.3`).
 * Git tags stay pure semver (`v2.0.0`). Release titles and this changelog use the full label.
 * Historical **1.x** releases were all Antora 3 → documented as `1.x.y+antora.3`. Existing tags (`v1.0.0`, …) were **not** renamed.
 
+== 2026-12-31
+
+=== v4.4.2 synchronized instant light/dark swap
+
+* **Removed structural theme-fade transitions.** Removed leftover pre-chassis `transition:` rules from `html`/`html body`, `.valentus-topbar`/`.navbar-end`/`.valentus-header-actions`, and `.valentus-header-vcs-img` (`filter`), and narrowed `.valentus-site-navbar` to `box-shadow 0.25s ease` so non-interactive chrome does not animate out of sync during light/dark switches. Interactive hover/focus transitions remain intact and are suppressed for a single frame by `@antora-supplemental/light-dark-mode` `v0.1.6`.
+* **Chassis pin.** Bumped `@antora-supplemental/light-dark-mode` to `light-dark-mode-v0.1.6` (atomic one-frame switch via `html.light-dark-mode-switching`) in `package.json`, README, and guides.
+
 == 2026-12-29
 
 === v4.4.1 nav splitter keyboard focus ring
