@@ -158,7 +158,7 @@ packages:
     engines: {node: '>=16.0.0'}
 
   '@devcentr/themed-svg@0.1.1':
-    resolution: {integrity: sha512-hBZH3BKQErb3HRHOVUGL5mxPy6IHZ3EHMH0w4LoHtN+zmlj+wXC5ErVm5r0eTc8+IHN7OTjvaUMF+ZPhoNIMZA==}
+    resolution: {integrity: sha512-OfOJXw0adhc2/wDI540uIj44c+Jl+/qKf35bvERkQcdUc6G27aDQNYKEENqqfu0f33/HutJykxUn+DUTSs6QDg==}
     engines: {node: '>=20'}
     hasBin: true
 
